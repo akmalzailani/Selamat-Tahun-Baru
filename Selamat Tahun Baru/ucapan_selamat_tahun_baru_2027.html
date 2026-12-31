@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Selamat Tahun Baru 2027, Seny</title>
+    
+    <!-- Google Fonts: Great Vibes & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================
+           RESET & VARIABEL DASAR
+           ========================================== */
+        :root {
+            --bg-top: #120624;
+            --bg-mid: #3a124a;
+            --bg-bottom: #a83c73;
+            --accent-pink: #ff7eb3;
+            --accent-gold: #ffd166;
+            --glass-bg: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --text-light: #fff5f8;
+            --text-muted: rgba(255, 245, 248, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-light);
+            background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bottom) 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        /* ==========================================
+           CANVAS & LATAR BELAKANG ANIMASI
+           ========================================== */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ==========================================
+           TOMBOL MUSIK POJOK KANAN ATAS
+           ========================================== */
+        .music-btn {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 50;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease, background 0.3s ease;
+        }
+
+        .music-btn:active {
+            transform: scale(0.92);
+        }
+
+        .music-btn.playing svg {
+            animation: spinSlow 6s linear infinite;
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* ==========================================
+           CONTAINER UTAMA & KARTU GLASSMORPHISM
+           ========================================== */
+        .app-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .glass-card {
+            width: 100%;
+            max-width: 420px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 32px 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+            text-align: center;
+            position: relative;
+            scrollbar-width: none; /* Firefox */
+        }
+
+        .glass-card::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+
+        /* Transisi antar halaman (fade & zoom) */
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: scale(0.92);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .screen.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .title-script {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.35rem;
+            line-height: 1.25;
+            color: #ffe4ef;
+            text-shadow: 0 2px 12px rgba(255, 126, 179, 0.55);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            font-weight: 300;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        /* ==========================================
+           HALAMAN 1: PIN & KEYPAD
+           ========================================== */
+        .pin-boxes {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .pin-box {
+            width: 52px;
+            height: 58px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #fff;
+            transition: all 0.2s ease;
+        }
+
+        .pin-box.filled {
+            background: rgba(255, 126, 179, 0.28);
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 12px rgba(255, 126, 179, 0.45);
+            transform: scale(1.05);
+        }
+
+        .pin-error {
+            min-height: 24px;
+            font-size: 0.82rem;
+            color: #ffc2d4;
+            margin-bottom: 16px;
+            font-weight: 400;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .pin-error.show {
+            opacity: 1;
+        }
+
+        .shake {
+            animation: shakeAnim 0.45s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shakeAnim {
+            10%, 90% { transform: translateX(-4px); }
+            20%, 80% { transform: translateX(6px); }
+            30%, 50%, 70% { transform: translateX(-8px); }
+            40%, 60% { transform: translateX(8px); }
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            max-width: 260px;
+            margin: 0 auto;
+        }
+
+        .key-btn {
+            height: 56px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+
+        .key-btn:active {
+            transform: scale(0.92);
+            background: rgba(255, 126, 179, 0.35);
+        }
+
+        .key-btn.action {
+            font-size: 0.9rem;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        /* ==========================================
+           HALAMAN 2: KADO INTERAKTIF (SVG/CSS)
+           ========================================== */
+        .gift-wrapper {
+            margin: 28px auto 20px;
+            width: 170px;
+            height: 170px;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+
+        .gift-box {
+            width: 130px;
+            height: 100px;
+            position: relative;
+            animation: giftWobble 2.2s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        .gift-box.opened {
+            animation: none;
+        }
+
+        @keyframes giftWobble {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            15% { transform: rotate(-6deg) scale(1.03); }
+            30% { transform: rotate(6deg) scale(1.03); }
+            45% { transform: rotate(-4deg) scale(1.01); }
+            60% { transform: rotate(4deg) scale(1.01); }
+            75% { transform: rotate(0deg) scale(1); }
+        }
+
+        .gift-body {
+            position: absolute;
+            bottom: 0;
+            left: 10px;
+            width: 110px;
+            height: 82px;
+            background: linear-gradient(135deg, #ff5d9e 0%, #c82362 100%);
+            border-radius: 6px 6px 12px 12px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+        }
+
+        .gift-ribbon-v {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 22px;
+            height: 100%;
+            background: linear-gradient(90deg, #ffe08a, #ffd166, #f4a261);
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .gift-lid {
+            position: absolute;
+            top: 0;
+            left: 2px;
+            width: 126px;
+            height: 28px;
+            background: linear-gradient(135deg, #ff7eb3 0%, #d83174 100%);
+            border-radius: 8px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+            z-index: 3;
+            transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+            transform-origin: left bottom;
+        }
+
+        .gift-box.opened .gift-lid {
+            transform: translate(-35px, -85px) rotate(-42deg);
+            opacity: 0;
+        }
+
+        .gift-lid-ribbon {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 100%;
+            background: linear-gradient(90deg, #ffe08a, #ffd166, #f4a261);
+        }
+
+        .gift-bow {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 26px;
+        }
+
+        .bow-loop {
+            position: absolute;
+            width: 28px;
+            height: 22px;
+            border: 6px solid #ffd166;
+            border-radius: 50% 50% 0 50%;
+            background: transparent;
+        }
+
+        .bow-loop.left {
+            left: 2px;
+            transform: rotate(-20deg);
+        }
+
+        .bow-loop.right {
+            right: 2px;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(20deg);
+        }
+
+        .gift-hint {
+            font-size: 1rem;
+            font-weight: 500;
+            letter-spacing: 0.4px;
+            color: #ffe4ef;
+            animation: pulseText 1.8s ease-in-out infinite;
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.75; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.04); }
+        }
+
+        /* ==========================================
+           HALAMAN 3: PERTANYAAN
+           ========================================== */
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #fff;
+            margin: 12px 0 26px;
+            line-height: 1.5;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 16px;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.98rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff7eb3 0%, #e03e7f 100%);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(224, 62, 127, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+        }
+
+        .reask-box {
+            padding: 20px 10px;
+            font-size: 1.05rem;
+            color: #ffe0ec;
+            font-weight: 400;
+            animation: fadeInSimple 0.35s ease;
+        }
+
+        @keyframes fadeInSimple {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================
+           HALAMAN 4: DOA & HARAPAN (TYPEWRITER)
+           ========================================== */
+        .wish-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.2rem;
+            line-height: 1.3;
+            color: #ffe4ef;
+            text-shadow: 0 2px 14px rgba(255, 126, 179, 0.65);
+            margin-bottom: 18px;
+        }
+
+        .wish-content {
+            text-align: left;
+            font-size: 0.93rem;
+            line-height: 1.75;
+            color: #fff4f8;
+            font-weight: 300;
+            white-space: pre-line;
+            background: rgba(0, 0, 0, 0.14);
+            border-radius: 18px;
+            padding: 18px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            min-height: 220px;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background-color: var(--accent-pink);
+            vertical-align: middle;
+            margin-left: 2px;
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .final-badge {
+            margin-top: 18px;
+            font-size: 0.85rem;
+            color: #ffd6e6;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .final-badge.show {
+            opacity: 1;
+        }
+
+        /* Responsif untuk layar agak besar / laptop */
+        @media (min-width: 640px) {
+            .glass-card {
+                padding: 40px 34px;
+            }
+            .title-script {
+                font-size: 2.6rem;
+            }
+            .wish-title {
+                font-size: 2.5rem;
+            }
+            .wish-content {
+                font-size: 0.98rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Latar belakang animasi: bintang, hati melayang, confetti, kembang api -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Audio lokal (opsional, jika lagu.mp3 tidak ada web tetap berjalan normal) -->
+    <audio id="bg-music" src="lagu.mp3" loop preload="auto"></audio>
+
+    <!-- Tombol kontrol musik di pojok kanan atas -->
+    <button id="music-toggle" class="music-btn" aria-label="Nyalakan atau matikan musik" title="Musik">
+        <!-- Ikon Musik Aktif -->
+        <svg id="icon-music-on" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <!-- Ikon Musik Mati -->
+        <svg id="icon-music-off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+            <line x1="2" y1="2" x2="22" y2="22"></line>
+        </svg>
+    </button>
+
+    <!-- Container Utama -->
+    <main class="app-container">
+        <div class="glass-card">
+
+            <!-- ==========================================
+                 1. HALAMAN PIN
+                 ========================================== -->
+            <section id="screen-pin" class="screen active visible">
+                <h1 class="title-script">Ada sesuatu untukmu, Sayang</h1>
+                <p class="subtitle">Masukkan 4 angka spesial untuk membukanya</p>
+
+                <div id="pin-boxes" class="pin-boxes">
+                    <div class="pin-box"></div>
+                    <div class="pin-box"></div>
+                    <div class="pin-box"></div>
+                    <div class="pin-box"></div>
+                </div>
+
+                <div id="pin-error" class="pin-error">PIN-nya salah, Sayang. Coba ingat tahun ini</div>
+
+                <div class="keypad">
+                    <button class="key-btn" data-key="1">1</button>
+                    <button class="key-btn" data-key="2">2</button>
+                    <button class="key-btn" data-key="3">3</button>
+                    <button class="key-btn" data-key="4">4</button>
+                    <button class="key-btn" data-key="5">5</button>
+                    <button class="key-btn" data-key="6">6</button>
+                    <button class="key-btn" data-key="7">7</button>
+                    <button class="key-btn" data-key="8">8</button>
+                    <button class="key-btn" data-key="9">9</button>
+                    <button class="key-btn action" data-action="clear">Hapus</button>
+                    <button class="key-btn" data-key="0">0</button>
+                    <button class="key-btn action" data-action="back" aria-label="Hapus satu angka">⌫</button>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 2. HALAMAN KADO
+                 ========================================== -->
+            <section id="screen-gift" class="screen">
+                <h2 class="title-script">Kejutan Kecil</h2>
+                <p class="subtitle">Ada sebuah hadiah khusus di malam pergantian tahun ini</p>
+
+                <div id="gift-trigger" class="gift-wrapper" role="button" aria-label="Ketuk kadonya">
+                    <div id="gift-box" class="gift-box">
+                        <div class="gift-lid">
+                            <div class="gift-bow">
+                                <div class="bow-loop left"></div>
+                                <div class="bow-loop right"></div>
+                            </div>
+                            <div class="gift-lid-ribbon"></div>
+                        </div>
+                        <div class="gift-body">
+                            <div class="gift-ribbon-v"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="gift-hint">Ketuk kadonya</p>
+            </section>
+
+            <!-- ==========================================
+                 3. HALAMAN PERTANYAAN
+                 ========================================== -->
+            <section id="screen-question" class="screen">
+                <div id="question-main">
+                    <h2 class="title-script">Satu Pertanyaan</h2>
+                    <p class="question-text">Apakah sudah siap untuk tahun 2027?</p>
+                    <div class="btn-group">
+                        <button id="btn-yes" class="btn btn-primary">Sudah sangat siap</button>
+                        <button id="btn-no" class="btn btn-secondary">Hmm :)</button>
+                    </div>
+                </div>
+                <div id="question-reask" class="reask-box" style="display: none;">
+                    Yakin? Coba jawab lagi ya
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 4. HALAMAN DOA DAN HARAPAN
+                 ========================================== -->
+            <section id="screen-wish" class="screen">
+                <h2 class="wish-title">Selamat Tahun Baru 2027, Seny</h2>
+                <div class="wish-content"><span id="typewriter-text"></span><span id="typewriter-cursor" class="cursor"></span></div>
+                <div id="final-badge" class="final-badge">✨ Selamat menyongsong tahun baru bersama ✨</div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        /* ==========================================
+           KONFIGURASI UTAMA
+           ========================================== */
+        const CORRECT_PIN = '2026';
+        const WISH_MESSAGE = `Sayang, terima kasih sudah menemaniku sampai di titik ini.
+Semoga di tahun 2027 kamu selalu sehat, bahagia, dan dikelilingi hal-hal baik.
+Semoga Tuhan melancarkan setiap langkah dan rezeki kita.
+Semoga kita makin saling mengerti, lebih sabar saat berbeda pendapat, dan tetap memilih satu sama lain.
+Semoga impianmu dan impian kita satu per satu terwujud.
+Aku sayang kamu, hari ini, tahun depan, dan seterusnya.
+Dari Denden`;
+
+        /* ==========================================
+           PENGATURAN MUSIK LOKAL (lagu.mp3)
+           ========================================== */
+        const audio = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-toggle');
+        const iconOn = document.getElementById('icon-music-on');
+        const iconOff = document.getElementById('icon-music-off');
+
+        let musicStarted = false;
+        let isMuted = false;
+
+        function updateMusicUI(playing) {
+            if (playing) {
+                iconOn.style.display = 'block';
+                iconOff.style.display = 'none';
+                musicBtn.classList.add('playing');
+            } else {
+                iconOn.style.display = 'none';
+                iconOff.style.display = 'block';
+                musicBtn.classList.remove('playing');
+            }
+        }
+
+        function tryStartMusic() {
+            if (musicStarted || isMuted) return;
+            musicStarted = true;
+            try {
+                const playPromise = audio.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        updateMusicUI(true);
+                    }).catch(() => {
+                        // Jika file lagu.mp3 tidak ada atau autoplay tetap diblokir, abaikan dengan aman
+                        updateMusicUI(false);
+                    });
+                }
+            } catch (e) {
+                updateMusicUI(false);
+            }
+        }
+
+        // Tangani error jika lagu.mp3 tidak ditemukan agar web tetap normal
+        audio.addEventListener('error', () => {
+            updateMusicUI(false);
+        });
+
+        // Mulai musik pada sentuhan/klik pertama di layar
+        ['pointerdown', 'touchstart', 'click'].forEach(evt => {
+            document.addEventListener(evt, tryStartMusic, { once: true, passive: true });
+        });
+
+        musicBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (audio.paused) {
+                isMuted = false;
+                try {
+                    const p = audio.play();
+                    if (p !== undefined) {
+                        p.then(() => updateMusicUI(true)).catch(() => updateMusicUI(false));
+                    }
+                } catch (err) {
+                    updateMusicUI(false);
+                }
+            } else {
+                isMuted = true;
+                audio.pause();
+                updateMusicUI(false);
+            }
+        });
+
+        /* ==========================================
+           NAVIGASI HALAMAN (FADE & ZOOM HALUS)
+           ========================================== */
+        function switchScreen(fromId, toId) {
+            const fromEl = document.getElementById(fromId);
+            const toEl = document.getElementById(toId);
+
+            fromEl.classList.remove('visible');
+            setTimeout(() => {
+                fromEl.classList.remove('active');
+                toEl.classList.add('active');
+                // Beri jeda 1 frame agar transisi CSS berjalan mulus
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        toEl.classList.add('visible');
+                    });
+                });
+            }, 500);
+        }
+
+        /* ==========================================
+           HALAMAN 1: LOGIKA PIN
+           ========================================== */
+        let enteredPin = '';
+        const pinBoxesEl = document.getElementById('pin-boxes');
+        const pinBoxes = pinBoxesEl.querySelectorAll('.pin-box');
+        const pinError = document.getElementById('pin-error');
+        let pinLocked = false;
+
+        function renderPin() {
+            pinBoxes.forEach((box, idx) => {
+                if (idx < enteredPin.length) {
+                    box.textContent = enteredPin[idx];
+                    box.classList.add('filled');
+                } else {
+                    box.textContent = '';
+                    box.classList.remove('filled');
+                }
+            });
+        }
+
+        function checkPin() {
+            if (enteredPin === CORRECT_PIN) {
+                pinLocked = true;
+                pinError.classList.remove('show');
+                setTimeout(() => {
+                    switchScreen('screen-pin', 'screen-gift');
+                }, 300);
+            } else {
+                pinLocked = true;
+                pinBoxesEl.classList.add('shake');
+                pinError.classList.add('show');
+                setTimeout(() => {
+                    pinBoxesEl.classList.remove('shake');
+                    enteredPin = '';
+                    renderPin();
+                    pinLocked = false;
+                }, 900);
+            }
+        }
+
+        document.querySelectorAll('.key-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                tryStartMusic();
+                if (pinLocked) return;
+
+                const key = btn.dataset.key;
+                const action = btn.dataset.action;
+
+                if (key !== undefined && enteredPin.length < 4) {
+                    pinError.classList.remove('show');
+                    enteredPin += key;
+                    renderPin();
+                    if (enteredPin.length === 4) {
+                        checkPin();
+                    }
+                } else if (action === 'back') {
+                    enteredPin = enteredPin.slice(0, -1);
+                    renderPin();
+                } else if (action === 'clear') {
+                    enteredPin = '';
+                    pinError.classList.remove('show');
+                    renderPin();
+                }
+            });
+        });
+
+        /* ==========================================
+           HALAMAN 2: LOGIKA KADO
+           ========================================== */
+        const giftTrigger = document.getElementById('gift-trigger');
+        const giftBox = document.getElementById('gift-box');
+        let giftOpened = false;
+
+        giftTrigger.addEventListener('click', () => {
+            tryStartMusic();
+            if (giftOpened) return;
+            giftOpened = true;
+            giftBox.classList.add('opened');
+
+            const rect = giftTrigger.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 2;
+            burstConfettiAndHearts(originX, originY, 65);
+
+            setTimeout(() => {
+                switchScreen('screen-gift', 'screen-question');
+            }, 1350);
+        });
+
+        /* ==========================================
+           HALAMAN 3: LOGIKA PERTANYAAN
+           ========================================== */
+        const btnYes = document.getElementById('btn-yes');
+        const btnNo = document.getElementById('btn-no');
+        const questionMain = document.getElementById('question-main');
+        const questionReask = document.getElementById('question-reask');
+
+        btnNo.addEventListener('click', () => {
+            questionMain.style.display = 'none';
+            questionReask.style.display = 'block';
+            setTimeout(() => {
+                questionReask.style.display = 'none';
+                questionMain.style.display = 'block';
+            }, 1400);
+        });
+
+        btnYes.addEventListener('click', () => {
+            switchScreen('screen-question', 'screen-wish');
+            setTimeout(() => {
+                startTypewriter();
+                startCelebrationFireworks();
+            }, 650);
+        });
+
+        /* ==========================================
+           HALAMAN 4: EFEK MENGETIK (TYPEWRITER)
+           ========================================== */
+        function startTypewriter() {
+            const textEl = document.getElementById('typewriter-text');
+            const cursorEl = document.getElementById('typewriter-cursor');
+            const badgeEl = document.getElementById('final-badge');
+            textEl.textContent = '';
+
+            let index = 0;
+            function typeNext() {
+                if (index < WISH_MESSAGE.length) {
+                    const ch = WISH_MESSAGE.charAt(index);
+                    textEl.textContent += ch;
+                    index++;
+                    // Jeda sedikit lebih lama saat ganti baris agar terasa puitis
+                    const delay = ch === '\n' ? 320 : (ch === ',' || ch === '.' ? 130 : 38);
+                    setTimeout(typeNext, delay);
+                } else {
+                    cursorEl.style.display = 'none';
+                    badgeEl.classList.add('show');
+                    // Ledakan kembang api & hati di akhir pesan
+                    launchFirework();
+                    setTimeout(launchFirework, 450);
+                    setTimeout(() => {
+                        burstConfettiAndHearts(window.innerWidth / 2, window.innerHeight * 0.45, 50);
+                    }, 700);
+                }
+            }
+            typeNext();
+        }
+
+        /* ==========================================
+           CANVAS: BINTANG, HATI MELAYANG, CONFETTI,
+           DAN KEMBANG API LEMBUT
+           ========================================== */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = 0;
+        let height = 0;
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Bintang berkelip
+        const stars = Array.from({ length: 65 }, () => ({
+            x: Math.random(),
+            y: Math.random(),
+            r: Math.random() * 1.6 + 0.5,
+            alpha: Math.random(),
+            speed: Math.random() * 0.015 + 0.005
+        }));
+
+        // Hati melayang lembut di background
+        const floatingHearts = Array.from({ length: 18 }, () => createFloatingHeart(true));
+
+        function createFloatingHeart(randomY = false) {
+            return {
+                x: Math.random() * width,
+                y: randomY ? Math.random() * height : height + 20,
+                size: Math.random() * 10 + 7,
+                speedY: Math.random() * 0.7 + 0.35,
+                swayAmp: Math.random() * 0.6 + 0.2,
+                swayOffset: Math.random() * Math.PI * 2,
+                alpha: Math.random() * 0.45 + 0.2,
+                color: ['#ff7eb3', '#ff99c8', '#ffc2d4', '#f7a1c4'][Math.floor(Math.random() * 4)]
+            };
+        }
+
+        function drawHeart(x, y, size, color, alpha, rotation = 0) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rotation);
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+            ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.4, 0, size);
+            ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.4, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+            ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Partikel confetti & hati saat kado dibuka
+        const particles = [];
+        function burstConfettiAndHearts(x, y, count) {
+            const palette = ['#ff7eb3', '#ffd166', '#ff4d8d', '#a8dadc', '#fff0f6', '#c77dff'];
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 6.5 + 2;
+                const isHeart = Math.random() < 0.45;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 3.2,
+                    size: isHeart ? Math.random() * 10 + 8 : Math.random() * 7 + 4,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    alpha: 1,
+                    decay: Math.random() * 0.012 + 0.008,
+                    gravity: 0.1,
+                    rotation: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.15,
+                    type: isHeart ? 'heart' : 'confetti'
+                });
+            }
+        }
+
+        // Kembang api lembut
+        const fireworks = [];
+        let celebrationInterval = null;
+
+        function launchFirework() {
+            const cx = Math.random() * width * 0.8 + width * 0.1;
+            const cy = Math.random() * height * 0.45 + height * 0.1;
+            const colorSet = ['#ffd166', '#ff7eb3', '#ffc2d4', '#cdb4db', '#a2d2ff'];
+            const color = colorSet[Math.floor(Math.random() * colorSet.length)];
+            const sparks = 28;
+            for (let i = 0; i < sparks; i++) {
+                const angle = (Math.PI * 2 * i) / sparks + (Math.random() - 0.5) * 0.15;
+                const speed = Math.random() * 2.8 + 1.1;
+                fireworks.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    color,
+                    alpha: 0.95,
+                    decay: Math.random() * 0.014 + 0.01,
+                    r: Math.random() * 2 + 1.2
+                });
+            }
+        }
+
+        function startCelebrationFireworks() {
+            if (celebrationInterval) return;
+            launchFirework();
+            celebrationInterval = setInterval(() => {
+                launchFirework();
+                if (Math.random() < 0.5) {
+                    setTimeout(launchFirework, 350);
+                }
+            }, 1900);
+        }
+
+        // Kembang api lembut sesekali sejak halaman dibuka
+        setInterval(() => {
+            if (!celebrationInterval && Math.random() < 0.55) {
+                launchFirework();
+            }
+        }, 3200);
+
+        let tick = 0;
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            tick += 0.02;
+
+            // Gambar bintang berkelip
+            for (let s of stars) {
+                s.alpha += s.speed;
+                const opacity = 0.25 + Math.abs(Math.sin(s.alpha)) * 0.7;
+                ctx.beginPath();
+                ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 245, 250, ${opacity})`;
+                ctx.fill();
+            }
+
+            // Gambar hati melayang
+            for (let i = 0; i < floatingHearts.length; i++) {
+                const h = floatingHearts[i];
+                h.y -= h.speedY;
+                h.x += Math.sin(tick + h.swayOffset) * h.swayAmp;
+                drawHeart(h.x, h.y, h.size, h.color, h.alpha);
+                if (h.y < -30) {
+                    floatingHearts[i] = createFloatingHeart(false);
+                }
+            }
+
+            // Gambar partikel confetti & hati
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.vy += p.gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rotation += p.vRot;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                if (p.type === 'heart') {
+                    drawHeart(p.x, p.y, p.size, p.color, p.alpha, p.rotation);
+                } else {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+                    ctx.restore();
+                }
+            }
+
+            // Gambar kembang api
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                const f = fireworks[i];
+                f.vy += 0.025;
+                f.x += f.vx;
+                f.y += f.vy;
+                f.alpha -= f.decay;
+                if (f.alpha <= 0) {
+                    fireworks.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = f.alpha;
+                ctx.fillStyle = f.color;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = f.color;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            animate();
+        };
+    </script>
+</body>
+</html>
